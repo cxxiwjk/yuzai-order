@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#fff5f7">
+<title>余仔点单</title>
+<style>
+:root{
+  --pink:#ff7aa2; --pink-soft:#fff5f7; --pink-card:#ffe4ec;
+  --purple:#b388ff; --ink:#3a2a33; --gray:#9a8a93; --line:#f3e3e9;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--pink-soft)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+img{display:block;max-width:100%}
+.page{padding:16px 16px 110px}
+/* ===== top bar ===== */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,245,247,.92);backdrop-filter:blur(8px);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.topbar .brand{font-size:19px;font-weight:800;background:linear-gradient(90deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.topbar .sub{font-size:11px;color:var(--gray)}
+/* ===== hero ===== */
+.hero{margin:14px 0 18px;padding:26px 20px;border-radius:24px;background:linear-gradient(135deg,#ffe0ec 0%,#f3e4ff 100%);box-shadow:0 8px 24px rgba(255,122,162,.16);position:relative;overflow:hidden}
+.hero::after{content:"🌸";position:absolute;right:-6px;bottom:-14px;font-size:74px;opacity:.35}
+.hero h1{font-size:23px;font-weight:900;margin-bottom:6px}
+.hero p{font-size:13px;color:var(--gray);line-height:1.6}
+.hero .tag{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,.7);font-size:12px;color:var(--pink);font-weight:700}
+/* ===== stats ===== */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat{background:#fff;border-radius:18px;padding:14px 8px;text-align:center;box-shadow:0 4px 14px rgba(180,140,160,.10);border:1px solid var(--line)}
+.stat b{display:block;font-size:20px;font-weight:900;color:var(--pink)}
+.stat span{font-size:11px;color:var(--gray);margin-top:3px;display:block}
+/* ===== section title ===== */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 12px}
+.sec-head h2{font-size:16px;font-weight:800}
+.sec-head a{font-size:12px;color:var(--pink);font-weight:700}
+/* ===== service card ===== */
+.svc-list{display:flex;flex-direction:column;gap:12px}
+.svc{display:flex;align-items:center;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(180,140,160,.10);border:1px solid var(--line)}
+.svc .emoji{width:52px;height:52px;border-radius:14px;background:var(--pink-card);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.svc .info{flex:1;margin-left:12px;min-width:0}
+.svc .info .name{font-size:15px;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc .info .desc{font-size:12px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc .price{font-size:15px;font-weight:900;color:var(--pink);margin-right:10px}
+.svc .add{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(255,122,162,.35)}
+/* ===== tabs (bottom nav) ===== */
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+.tabs .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;font-size:10px;color:var(--gray);gap:2px;border-radius:10px}
+.tabs .tab .ic{font-size:19px}
+.tabs .tab.active{color:var(--pink);font-weight:800}
+/* ===== buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:13px;border-radius:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pink),var(--purple));box-shadow:0 6px 16px rgba(255,122,162,.35)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
+/* ===== cart / orders list ===== */
+.box{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(180,140,160,.10);border:1px solid var(--line);margin-bottom:12px}
+.box .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.box .row:last-child{margin-bottom:0}
+.box .ttl{font-size:14px;font-weight:800}
+.box .meta{font-size:12px;color:var(--gray)}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:26px;height:26px;border-radius:50%;background:var(--pink-card);color:var(--pink);font-size:15px;font-weight:800}
+.qty .n{font-size:14px;font-weight:800;min-width:18px;text-align:center}
+/* ===== form ===== */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--gray);margin-bottom:5px;font-weight:700}
+.field input,.field textarea{width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;background:#fdf6f8;color:var(--ink);outline:none;font-family:inherit}
+.field input:focus,.field textarea:focus{border-color:var(--pink)}
+.field textarea{resize:vertical;min-height:60px}
+/* ===== status badge ===== */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800}
+.badge.pending{background:#fff3cd;color:#b8860b}
+.badge.active{background:#d6f0ff;color:#1a8ed1}
+.badge.done{background:#d8f5e2;color:#1a9e4f}
+/* ===== modal ===== */
+.modal-mask{position:fixed;inset:0;z-index:50;background:rgba(40,20,30,.4);display:none;align-items:flex-end;justify-content:center}
+.modal-mask.show{display:flex}
+.modal{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h3{font-size:17px;font-weight:900;margin-bottom:14px;text-align:center}
+.modal .field{margin-bottom:10px}
+/* ===== toast ===== */
+.toast{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%) scale(.9);z-index:80;background:rgba(50,30,40,.9);color:#fff;padding:12px 22px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* ===== admin login ===== */
+.login-wrap{padding:40px 20px;text-align:center}
+.login-wrap .logo{font-size:48px;margin-bottom:8px}
+.login-wrap h2{font-size:22px;font-weight:900;margin-bottom:6px}
+.login-wrap p{font-size:12px;color:var(--gray);margin-bottom:22px}
+/* ===== empty ===== */
+.empty{text-align:center;padding:40px 16px;color:var(--gray)}
+.empty .e{font-size:42px;margin-bottom:8px}
+.empty p{font-size:13px}
+/* ===== filter chips ===== */
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.chips .chip{flex-shrink:0;padding:7px 14px;border-radius:20px;background:#fff;border:1.5px solid var(--line);font-size:13px;color:var(--gray);font-weight:700;white-space:nowrap}
+.chips .chip.on{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border-color:transparent}
+/* small */
+.mt8{margin-top:8px}.mt14{margin-top:14px}.mb6{margin-bottom:6px}.flex{display:flex}.between{justify-content:space-between}.center{align-items:center}.gap8{gap:8px}.gap12{gap:12px}
+</style>
+</head>
+<body>
+
+<!-- ============ 首页 ============ -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <h1>欢迎来到 余仔点单 🌸</h1>
+    <p>派单余仔的下单区域 · 甜甜的服务清单<br>游戏代练 · 陪玩 · 托管，一键下单超省心</p>
+    <span class="tag">✨ 用心服务每一位小可爱</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="st-orders">0</b><span>我的订单</span></div>
+    <div class="stat"><b id="st-cart">0</b><span>清单商品</span></div>
+    <div class="stat"><b id="st-svcs">6</b><span>服务品类</span></div>
+  </div>
+  <div class="sec-head"><h2>✨ 热门推荐</h2><a onclick="go('services')">查看全部 ›</a></div>
+  <div class="svc-list" id="hot-list"></div>
+</section>
+
+<!-- ============ 服务大厅 ============ -->
+<section class="page" id="page-services" style="display:none">
+  <div class="sec-head"><h2>🛍️ 服务大厅</h2></div>
+  <div class="chips" id="cat-chips"></div>
+  <div class="svc-list" id="svc-list"></div>
+</section>
+
+<!-- ============ 下单清单 ============ -->
+<section class="page" id="page-cart" style="display:none">
+  <div class="sec-head"><h2>🧾 下单清单</h2></div>
+  <div id="cart-list"></div>
+  <div class="box" id="contact-box" style="display:none">
+    <div class="field"><label>称呼</label><input id="inp-name" placeholder="怎么称呼你呀"></div>
+    <div class="field"><label>联系方式（QQ/微信/手机号）</label><input id="inp-contact" placeholder="方便我们联系你"></div>
+    <div class="field"><label>备注（选填）</label><textarea id="inp-remark" placeholder="比如游戏区服、段位要求等"></textarea></div>
+    <button class="btn mt8" onclick="submitOrder()">提交订单 🌸</button>
+  </div>
+</section>
+
+<!-- ============ 我的订单 ============ -->
+<section class="page" id="page-orders" style="display:none">
+  <div class="sec-head"><h2>📦 我的订单</h2></div>
+  <div id="order-list"></div>
+</section>
+
+<!-- ============ 商家后台 ============ -->
+<section class="page" id="page-admin" style="display:none">
+  <div id="admin-login" class="login-wrap">
+    <div class="logo">🔐</div>
+    <h2>商家后台</h2>
+    <p>默认账号 admin / 密码 123456</p>
+    <div class="field"><input id="adm-user" placeholder="账号"></div>
+    <div class="field"><input id="adm-pass" type="password" placeholder="密码"></div>
+    <button class="btn" onclick="adminLogin()">登 录</button>
+  </div>
+  <div id="admin-panel" style="display:none">
+    <div class="hero" style="padding:20px"><h1 style="font-size:19px">🎀 控制台</h1><p>订单 / 服务一手掌握</p></div>
+    <div class="stats">
+      <div class="stat"><b id="a-orders">0</b><span>总订单</span></div>
+      <div class="stat"><b id="a-pending">0</b><span>待接单</span></div>
+      <div class="stat"><b id="a-rev">¥0</b><span>累计营收</span></div>
+    </div>
+    <div class="sec-head"><h2>🛍️ 服务商品</h2><a onclick="openAddSvc()">+ 新增</a></div>
+    <div id="admin-svc-list" class="svc-list"></div>
+    <div class="sec-head mt14"><h2>📋 订单管理</h2></div>
+    <div class="chips" id="admin-order-chips">
+      <div class="chip on" data-s="all">全部</div>
+      <div class="chip" data-s="pending">待接单</div>
+      <div class="chip" data-s="active">进行中</div>
+      <div class="chip" data-s="done">已完成</div>
+    </div>
+    <div id="admin-order-list"></div>
+    <button class="btn ghost mt14" onclick="adminLogout()">退出登录</button>
+  </div>
+</section>
+
+<!-- ============ 底部 tabBar ============ -->
+<nav class="tabs">
+  <div class="tab active" data-page="home" onclick="go('home')"><span class="ic">🏠</span>首页</div>
+  <div class="tab" data-page="services" onclick="go('services')"><span class="ic">🛍️</span>服务</div>
+  <div class="tab" data-page="cart" onclick="go('cart')"><span class="ic">📝</span>清单</div>
+  <div class="tab" data-page="orders" onclick="go('orders')"><span class="ic">📦</span>订单</div>
+  <div class="tab" data-page="admin" onclick="go('admin')"><span class="ic">🔐</span>后台</div>
+</nav>
+
+<!-- 新增服务弹窗 -->
+<div class="modal-mask" id="add-modal">
+  <div class="modal">
+    <h3>新增服务</h3>
+    <div class="field"><input id="n-name" placeholder="服务名称（如 王者荣耀代练）"></div>
+    <div class="field"><input id="n-emoji" placeholder="emoji 图标（如 🎮）"></div>
+    <div class="field"><input id="n-desc" placeholder="简短描述"></div>
+    <div class="field"><input id="n-price" type="number" placeholder="价格（元）"></div>
+    <div class="field"><input id="n-cat" placeholder="分类：代练/陪玩/托管"></div>
+    <button class="btn" onclick="addSvc()">保存</button>
+    <button class="btn ghost mt8" onclick="closeAddSvc()">取消</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据层（localStorage） ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const KEY = { cart:'yz_cart', orders:'yz_orders', svcs:'yz_svcs', adm:'yz_admin' };
+const CAT = ['代练','陪玩','托管'];
+const EMOJI = {代练:'🎮',陪玩:'🎧',托管:'🛡️'};
+
+function loadSvcs(){
+  let s = JSON.parse(localStorage.getItem(KEY.svcs)||'null');
+  if(!s) s = [
+    {id:1,name:'王者荣耀代练',emoji:'👑',desc:'上分冲段 · 安全稳定',price:88,cat:'代练'},
+    {id:2,name:'LOL英雄联盟陪玩',emoji:'⚔️',desc:'大神带飞 · 欢乐开黑',price:68,cat:'陪玩'},
+    {id:3,name:'和平精英上分',emoji:'🎯',desc:'钢枪/苟分 · 随你选',price:78,cat:'代练'},
+    {id:4,name:'原神日常托管',emoji:'🌿',desc:'每日委托/体力全清',price:58,cat:'托管'},
+    {id:5,name:'金铲铲之战陪玩',emoji:'🧩',desc:'运营教学 · 轻松上分',price:48,cat:'陪玩'},
+    {id:6,name:'蛋仔派对组队',emoji:'🥚',desc:'可爱组队 · 快乐闯关',price:38,cat:'陪玩'},
+  ];
+  return s;
+}
+function saveSvcs(s){ localStorage.setItem(KEY.svcs, JSON.stringify(s)); }
+function getCart(){ return JSON.parse(localStorage.getItem(KEY.cart)||'[]'); }
+function saveCart(c){ localStorage.setItem(KEY.cart, JSON.stringify(c)); }
+function getOrders(){ return JSON.parse(localStorage.getItem(KEY.orders)||'[]'); }
+function saveOrders(o){ localStorage.setItem(KEY.orders, JSON.stringify(o)); }
+
+/* ============ 页面路由 ============ */
+const PAGES = ['home','services','cart','orders','admin'];
+function go(p){
+  PAGES.forEach(x=>{ const el=$('#page-'+x); if(el) el.style.display = (x===p)?'block':'none'; });
+  $$('.tab').forEach(t=> t.classList.toggle('active', t.dataset.page===p));
+  window.scrollTo(0,0);
+  if(p==='home') renderHome();
+  if(p==='services') renderServices();
+  if(p==='cart') renderCart();
+  if(p==='orders') renderOrders();
+  if(p==='admin') renderAdmin();
+  // URL hash 同步（方便分享/刷新后回到某页）
+  if(location.hash!=='#'+p) history.replaceState(null,'','#'+p);
+}
+
+/* ============ 首页 ============ */
+function renderHome(){
+  const svcs=loadSvcs(), cart=getCart(), orders=getOrders();
+  $('#st-orders').textContent=orders.length;
+  $('#st-cart').textContent=cart.reduce((a,b)=>a+b.qty,0);
+  $('#st-svcs').textContent=svcs.length;
+  const hot=svcs.slice(0,3);
+  $('#hot-list').innerHTML=hot.map(s=>svcTpl(s,'home')).join('') || '<div class="empty"><div class="e">🌸</div><p>暂无服务</p></div>';
+}
+function svcTpl(s,from){
+  return `<div class="svc">
+    <div class="emoji">${s.emoji||EMOJI[s.cat]||'🎮'}</div>
+    <div class="info">
+      <div class="name">${s.name}</div>
+      <div class="desc">${s.desc||''}</div>
+    </div>
+    <div class="price">¥${s.price}</div>
+    <div class="add" onclick="addToCart(${s.id})">＋</div>
+  </div>`;
+}
+
+/* ============ 服务大厅 ============ */
+let curCat='all';
+function renderServices(){
+  const cats=[{k:'all',n:'全部'},...CAT.map(c=>({k:c,n:c}))];
+  $('#cat-chips').innerHTML=cats.map(c=>`<div class="chip ${c.k===curCat?'on':''}" data-c="${c.k}">${c.n}</div>`).join('');
+  $$('#cat-chips .chip').forEach(c=>c.onclick=()=>{ curCat=c.dataset.c; renderServices(); });
+  const list=loadSvcs().filter(s=>curCat==='all'||s.cat===curCat);
+  $('#svc-list').innerHTML=list.map(s=>svcTpl(s,'services')).join('') || '<div class="empty"><div class="e">🥲</div><p>该分类下暂无服务</p></div>';
+}
+
+/* ============ 购物车 ============ */
+function addToCart(id){
+  const s=loadSvcs().find(x=>x.id===id); if(!s) return;
+  const c=getCart(); const it=c.find(x=>x.id===id);
+  if(it) it.qty++; else c.push({id,qty:1});
+  saveCart(c); toast('已加入清单 🌸'); renderCart(); renderHome();
+}
+function changeQty(id,d){const c=getCart();const it=c.find(x=>x.id===id);if(!it)return;it.qty+=d;if(it.qty<=0)return saveCart(c.filter(x=>x.id!==id));saveCart(c);renderCart();renderHome();}
+function renderCart(){
+  const c=getCart(), svcs=loadSvcs();
+  if(!c.length){ $('#cart-list').innerHTML='<div class="empty"><div class="e">🧺</div><p>清单还是空的，去选服务吧～</p></div>'; $('#contact-box').style.display='none'; return; }
+  let total=0;
+  $('#cart-list').innerHTML=c.map(it=>{const s=svcs.find(x=>x.id===it.id);if(!s)return'';total+=s.price*it.qty;return `<div class="box"><div class="row between center"><div><div class="ttl">${s.emoji||''} ${s.name}</div><div class="meta">¥${s.price}</div></div><div class="qty"><button onclick="changeQty(${s.id},-1)">－</button><span class="n">${it.qty}</span><button onclick="changeQty(${s.id},1)">＋</button></div></div></div>`;}).join('') + `<div class="box"><div class="row between center"><span class="ttl">合计</span><span class="ttl" style="color:var(--pink)">¥${total}</span></div></div>`;
+  $('#contact-box').style.display='block';
+}
+
+/* ============ 下单 ============ */
+function submitOrder(){
+  const c=getCart(); if(!c.length) return toast('清单是空的哦');
+  const name=$('#inp-name').value.trim(), contact=$('#inp-contact').value.trim();
+  if(!name||!contact) return toast('请填写称呼和联系方式');
+  const svcs=loadSvcs();
+  const items=c.map(it=>{const s=svcs.find(x=>x.id===it.id);return {id:it.id,name:s.name,emoji:s.emoji,price:s.price,qty:it.qty};});
+  const total=items.reduce((a,b)=>a+b.price*b.qty,0);
+  const ord={id:Date.now(),items,total,name,contact,remark:$('#inp-remark').value.trim(),status:'pending',time:new Date().toLocaleString()};
+  const all=getOrders(); all.unshift(ord); saveOrders(all); saveCart([]);
+  toast('下单成功！🌸');
+  $('#inp-name').value='';$('#inp-contact').value='';$('#inp-remark').value='';
+  go('orders');
+}
+
+/* ============ 我的订单 ============ */
+function renderOrders(){
+  const list=getOrders();
+  if(!list.length){ $('#order-list').innerHTML='<div class="empty"><div class="e">📭</div><p>还没有订单哦</p></div>'; return; }
+  $('#order-list').innerHTML=list.map(o=>{
+    const st={pending:'待接单',active:'进行中',done:'已完成'}[o.status];
+    const cls={pending:'pending',active:'active',done:'done'}[o.status];
+    return `<div class="box"><div class="row between"><span class="ttl">订单 #${String(o.id).slice(-5)}</span><span class="badge ${cls}">${st}</span></div><div class="meta">${o.time} · ${o.name}</div><div class="meta" style="margin-top:4px">${o.items.map(i=>i.emoji+' '+i.name+'×'+i.qty).join('、')}</div><div class="row between" style="margin-top:6px"><span class="meta">合计</span><span class="ttl" style="color:var(--pink)">¥${o.total}</span></div></div>`;
+  }).join('');
+}
+
+/* ============ 商家后台 ============ */
+function adminLogin(){
+  const u=$('#adm-user').value.trim(), p=$('#adm-pass').value.trim();
+  if(u==='admin'&&p==='123456'){ localStorage.setItem(KEY.adm,'1'); renderAdmin(); toast('登录成功'); }
+  else toast('账号或密码错误');
+}
+function adminLogout(){ localStorage.removeItem(KEY.adm); renderAdmin(); }
+function renderAdmin(){
+  if(localStorage.getItem(KEY.adm)!=='1'){ $('#admin-login').style.display='block'; $('#admin-panel').style.display='none'; return; }
+  $('#admin-login').style.display='none'; $('#admin-panel').style.display='block';
+  const all=getOrders(); const rev=all.filter(o=>o.status==='done').reduce((a,b)=>a+b.total,0);
+  $('#a-orders').textContent=all.length; $('#a-pending').textContent=all.filter(o=>o.status==='pending').length; $('#a-rev').textContent='¥'+rev;
+  const svcs=loadSvcs();
+  $('#admin-svc-list').innerHTML=svcs.map(s=>`<div class="svc"><div class="emoji">${s.emoji||EMOJI[s.cat]||'🎮'}</div><div class="info"><div class="name">${s.name}</div><div class="meta">${s.cat} · ¥${s.price}</div></div><div class="add" style="background:#fff;color:var(--pink);border:1.5px solid var(--pink);font-size:15px" onclick="delSvc(${s.id})">🗑</div></div>`).join('') || '<div class="empty"><p>暂无服务</p></div>';
+  renderAdminOrders('all');
+  $$('#admin-order-chips .chip').forEach(c=>c.onclick=()=>{ $$('#admin-order-chips .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on'); renderAdminOrders(c.dataset.s); });
+}
+function renderAdminOrders(f){
+  const list=f==='all'?getOrders():getOrders().filter(o=>o.status===f);
+  if(!list.length){ $('#admin-order-list').innerHTML='<div class="empty"><p>暂无订单</p></div>'; return; }
+  $('#admin-order-list').innerHTML=list.map(o=>{
+    const st={pending:'待接单',active:'进行中',done:'已完成'}[o.status];
+    const cls={pending:'pending',active:'active',done:'done'}[o.status];
+    let act='';
+    if(o.status==='pending') act=`<button class="btn mt8" style="padding:9px;font-size:13px" onclick="setStatus(${o.id},'active')">接单</button>`;
+    else if(o.status==='active') act=`<button class="btn mt8" style="padding:9px;font-size:13px" onclick="setStatus(${o.id},'done')">完成</button>`;
+    return `<div class="box"><div class="row between"><span class="ttl">#${String(o.id).slice(-5)}</span><span class="badge ${cls}">${st}</span></div><div class="meta">${o.name} · ${o.contact}</div><div class="meta">${o.items.map(i=>i.name+'×'+i.qty).join('、')} · ¥${o.total}</div>${act}</div>`;
+  }).join('');
+}
+function setStatus(id,st){const all=getOrders();const o=all.find(x=>x.id===id);if(o)o.status=st;saveOrders(all);renderAdminOrders($$('#admin-order-chips .chip.on')[0]?.dataset.s||'all');renderOrders();toast(st==='active'?'已接单':'已完成');}
+function delSvc(id){if(!confirm('删除该服务？'))return;saveSvcs(loadSvcs().filter(s=>s.id!==id));renderAdmin();renderServices();renderHome();}
+function openAddSvc(){$('#add-modal').classList.add('show');}
+function closeAddSvc(){$('#add-modal').classList.remove('show');}
+function addSvc(){
+  const name=$('#n-name').value.trim(),emoji=$('#n-emoji').value.trim()||'🎮',desc=$('#n-desc').value.trim(),price=+$('#n-price').value,cat=$('#n-cat').value.trim()||'代练';
+  if(!name||!price) return toast('请填名称和价格');
+  const svcs=loadSvcs(); svcs.push({id:Date.now(),name,emoji,desc,price,cat}); saveSvcs(svcs);
+  $('#n-name').value='';$('#n-emoji').value='';$('#n-desc').value='';$('#n-price').value='';$('#n-cat').value='';
+  closeAddSvc(); toast('已新增'); renderAdmin(); renderServices(); renderHome();
+}
+
+/* ============ toast ============ */
+let tid; function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tid);tid=setTimeout(()=>el.classList.remove('show'),1600);}
+
+/* ============ 初始化 ============ */
+loadSvcs(); // 触发默认数据写入
+const initPage = location.hash.replace('#','') || 'home';
+go(PAGES.includes(initPage)?initPage:'home');
+</script>
+</body>
+</html>
